@@ -1,5 +1,13 @@
 # Using ffmpeg to massage image, audio, and video
 
+## GitHub Actions: automatic image + audio video
+
+Open **Actions → Ghep Anh Va Audio Thanh Video Auto → Run workflow**. Upload the image to the repository root and choose the desired resolution (360p, 480p, 720p, or 1080p). For `audio_url`, paste either a direct-download URL or the complete file.io share URL, including its `#` fragment. Leave the input blank to use the latest committed audio file in the repository root.
+
+For file.io, Chromium/Playwright is installed only when needed; the browser downloads and decrypts the audio. Share one audio file (a ZIP containing one supported audio file is also accepted). Use a fresh, valid link; don't reuse a single-download link for two runs. Avoid confidential audio links in public workflow inputs.
+
+Rendering is unchanged: a 30-second static sample at 24 FPS is encoded once, then looped and muxed with the complete audio without video re-encoding. The finished MP4 is available in the `video-thanh-pham` artifact for 7 days.
+
 I regularly record public meetings in my town and post them on
 [Youtube](https://www.youtube.com/playlist?list=PLhg_eBomuA8iBIXkkRjULVbqunRqsnHWc).
 This allows residents who could not attend the meeting in person to see

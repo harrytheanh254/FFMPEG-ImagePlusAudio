@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       audio_url:
-        description: "Direct-download audio URL (leave blank to use local audio)"
+        description: "Direct-download or file.io audio URL (leave blank to use local audio)"
         required: false
         type: string
       resolution:
@@ -80,7 +80,17 @@ jobs:
               print("Selected local audio:", audio.name)
           PYCODE
           if [[ -n "${AUDIO_URL//[[:space:]]/}" ]]; then
-            curl --fail --location --silent --show-error               --retry 4 --retry-all-errors --connect-timeout 30               --max-time 14400 -o input-audio -- "$AUDIO_URL"
+            # Avoid printing the share URL (the fragment may contain an encryption key).
+            printf '::add-mask::%s\n' "$AUDIO_URL"
+            if python3 .github/scripts/download_audio.py --is-fileio; then
+              python3 -m venv "$RUNNER_TEMP/fileio-browser"
+              BROWSER_PYTHON="$RUNNER_TEMP/fileio-browser/bin/python"
+              "$BROWSER_PYTHON" -m pip install --disable-pip-version-check 'playwright>=1.51,<2'
+              "$BROWSER_PYTHON" -m playwright install --with-deps chromium
+              "$BROWSER_PYTHON" .github/scripts/download_audio.py
+            else
+              python3 .github/scripts/download_audio.py
+            fi
           fi
           test -s input-audio
           test -s input-image
